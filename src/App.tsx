@@ -1,24 +1,27 @@
-import React from 'react';
-import logo from './logo.svg';
-import './App.css';
+import { useDispatch } from "react-redux";
+import { fetchMenu } from "./store/menuSlice";
+import { useEffect } from "react";
+import { AppDispatch } from "./store/store";
+import { useAppSelector } from "./store/hooks"; 
+import Menu from "./components/Menu";
 
 function App() {
+
+  const dispatch = useDispatch<AppDispatch>();
+  // const {items, status} = useSelector<TypedUseSelectorHook<RootState>>(state => state.menu)
+  const {items, status} = useAppSelector(state => state.menu)
+
+  useEffect(()=>{
+    dispatch(fetchMenu())
+  },[dispatch])
+
+  if (status === 'loading') return <p>Loading...</p>
+
   return (
     <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+      {/* add header */}
+      <p>My Restaurant Menu</p>
+      <Menu items={items}/>
     </div>
   );
 }
