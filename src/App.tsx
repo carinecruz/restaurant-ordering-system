@@ -8,7 +8,6 @@ import Menu from "./components/Menu";
 function App() {
 
   const dispatch = useDispatch<AppDispatch>();
-  // const {items, status} = useSelector<TypedUseSelectorHook<RootState>>(state => state.menu)
   const {items, status} = useAppSelector(state => state.menu)
 
   useEffect(()=>{
@@ -18,10 +17,10 @@ function App() {
   if (status === 'loading') return <p>Loading...</p>
 
   return (
-    <div className="App">
-      {/* add header */}
-      <p>My Restaurant Menu</p>
-      <Menu items={items}/>
+    <div className="h-full w-full">
+      <div className="bg-[#547792] flex justify-center">
+        <Menu items={items}/>
+      </div>
     </div>
   );
 }

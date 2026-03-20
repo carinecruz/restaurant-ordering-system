@@ -1,5 +1,4 @@
-import {createSlice, createAsyncThunk} from '@reduxjs/toolkit'
-import { FoodItem } from './orderSlice';
+import {createSlice, createAsyncThunk, PayloadAction} from '@reduxjs/toolkit'
 
 export const fetchMenu = createAsyncThunk('menu/fetchMenu', 
     async ()=> {
@@ -8,14 +7,29 @@ export const fetchMenu = createAsyncThunk('menu/fetchMenu',
     }
 )
 
+export interface FoodItem {
+    id: string;
+    name: string;
+    category: string;
+    price: number;
+    description: string;
+    image: string;
+    addOn: Array<{
+        name: string;
+        price: number;
+    }>
+}
+
+export type MenuList = Record<string, Array<FoodItem>>
+
 export interface MenuState {
-    items: Array<FoodItem>,
+    items: MenuList,
     status: 'idle' | 'loading' | 'success' | 'fail'
     error: string | undefined
 }
 
 const initialState: MenuState = {
-    items: [],
+    items: {},
     status: 'idle',
     error: undefined
 }
@@ -28,9 +42,18 @@ const menuSlice = createSlice({
     .addCase(fetchMenu.pending, (state) => {
         state.status = 'loading'
     })
-    .addCase(fetchMenu.fulfilled, (state, action) => {
+    .addCase(fetchMenu.fulfilled, (state, {payload}: PayloadAction<Array<FoodItem>>) => {
         state.status = 'success'
-        state.items = action.payload
+
+        state.items = payload.reduce((acc, curr)=>{
+    
+            return {
+                ...acc,
+                [curr.category as string]: [...(acc[curr.category]??[]), curr]
+            }
+        },{} as Record<string, Array<FoodItem>>)
+
+        // state.items = payload
     })
     .addCase(fetchMenu.rejected, (state, action) => {
         state.status='fail'

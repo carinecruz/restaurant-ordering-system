@@ -1,23 +1,26 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
-export interface FoodItem {
+export interface AddOnItem {
     id: string;
     name: string;
-    category: string;
     price: number;
-    description: string;
-    addOn: Array<{
-        name: string;
-        price: number;
-    }>
 }
 
-interface State {
-    cart: Array<FoodItem>;
+interface OrderItem {
+    id: string;
+    name: string;
+    itemPrice: number;
+    totalPrice: number;
+    quantity: number;
+    addOn?: AddOnItem
+}
+
+interface OrderState {
+    cart: Array<OrderItem>;
     total: number
 }
 
-const initialState: State  = {
+const initialState: OrderState  = {
     cart: [],
     total: 0
 }
@@ -27,15 +30,10 @@ const orderSlice = createSlice({
     initialState,
     reducers: {
         //update logic
-        addItem: (state, {payload}: PayloadAction<FoodItem>) => {
+        addItem: (state, {payload}: PayloadAction<OrderItem>) => {
             state.cart.push(payload)
-            state.total += payload.price
+            state.total += payload.totalPrice
         },
-        //update logic
-        // removeItem: (state,action: PayloadAction<FoodItem>) => {
-        //     state.cart = state.cart.filter(item => item.id !== action.payload)
-        // },
-        //update logic
         clearCart: (state) => {
             state.cart = [];
             state.total = 0;
